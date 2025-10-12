@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1093558981479",
+    "project_id": "ef-tinoco-sebastian",
+    "storage_bucket": "ef-tinoco-sebastian.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1093558981479:android:d03ba2ed822b6992d0d5c2",
+        "android_client_info": {
+          "package_name": "ef.tinoco.sebastian"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDCbU4IwzSG7pp4ho1QbZvPukW2lvOT59w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
