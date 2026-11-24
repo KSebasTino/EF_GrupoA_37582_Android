@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -19,6 +20,8 @@ import androidx.core.app.NotificationManagerCompat;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
@@ -30,6 +33,7 @@ import java.util.Map;
 
 public class Pantalla_funcionalidades extends AppCompatActivity {
 
+    private static final String TAG = "PantallaFuncionalidades";
     private static final int LOCATION_PERMISSION_REQUEST = 100;
     private static final String CHANNEL_ID = "panic_channel";
 
@@ -45,7 +49,7 @@ public class Pantalla_funcionalidades extends AppCompatActivity {
         setContentView(R.layout.activity_pantalla_funcionalidades);
 
         // Firebase y ubicación
-        denunciasRef = FirebaseDatabase.getInstance().getReference("denuncias");
+        denunciasRef = FirebaseDatabase.getInstance().getReference();
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
         // UI
@@ -78,14 +82,15 @@ public class Pantalla_funcionalidades extends AppCompatActivity {
         denuncia.put("descripcion", descripcion);
         denuncia.put("fecha_hora", fechaHora);
 
-        String denunciaId = denunciasRef.push().getKey();
-        denunciasRef.child(denunciaId).setValue(denuncia)
+        denunciasRef.child("denuncias").push().setValue(denuncia)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
                         Toast.makeText(this, "Denuncia registrada correctamente.", Toast.LENGTH_SHORT).show();
                         limpiarCampos();
                     } else {
-                        Toast.makeText(this, "Error al registrar la denuncia.", Toast.LENGTH_SHORT).show();
+                        Exception e = task.getException();
+                        Log.e(TAG, "Error al registrar la denuncia", e);
+                        Toast.makeText(this, "Error al registrar la denuncia: " + (e != null ? e.getMessage() : ""), Toast.LENGTH_LONG).show();
                     }
                 });
     }
@@ -109,17 +114,34 @@ public class Pantalla_funcionalidades extends AppCompatActivity {
 
         fusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
             if (location != null) {
-                enviarNotificacionEmergencia(location);
-                guardarAlertaEnFirebase(location);
+                procesarAlertaPanico(location);
             } else {
-                Toast.makeText(this, "No se pudo obtener la ubicación actual.", Toast.LENGTH_SHORT).show();
+                // Intentar obtener ubicación actual si la última conocida es nula
+                CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+                fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cancellationTokenSource.getToken())
+                        .addOnSuccessListener(currentLocation -> {
+                            procesarAlertaPanico(currentLocation);
+                        })
+                        .addOnFailureListener(e -> {
+                            procesarAlertaPanico(null);
+                        });
             }
+        }).addOnFailureListener(e -> {
+            procesarAlertaPanico(null);
         });
     }
 
-    private void enviarNotificacionEmergencia(@NonNull Location location) {
-        String mensaje = "¡Botón de pánico activado!\nUbicación: " +
-                String.format(Locale.getDefault(), "Lat: %.5f, Lon: %.5f", location.getLatitude(), location.getLongitude());
+    private void procesarAlertaPanico(Location location) {
+        enviarNotificacionEmergencia(location);
+        guardarAlertaEnFirebase(location);
+    }
+
+    private void enviarNotificacionEmergencia(Location location) {
+        String ubicacionTexto = (location != null) ?
+                String.format(Locale.getDefault(), "Lat: %.5f, Lon: %.5f", location.getLatitude(), location.getLongitude()) :
+                "Ubicación no disponible";
+
+        String mensaje = "¡Botón de pánico activado!\nUbicación: " + ubicacionTexto;
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_alert)
@@ -130,19 +152,36 @@ public class Pantalla_funcionalidades extends AppCompatActivity {
                 .setAutoCancel(true);
 
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
-        notificationManager.notify(1, builder.build());
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            notificationManager.notify(1, builder.build());
+        }
 
-        Toast.makeText(this, "Notificación de emergencia enviada.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Notificación de emergencia generada.", Toast.LENGTH_SHORT).show();
     }
 
     private void guardarAlertaEnFirebase(Location location) {
         String fechaHora = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date());
         Map<String, Object> alerta = new HashMap<>();
-        alerta.put("latitud", location.getLatitude());
-        alerta.put("longitud", location.getLongitude());
+        if (location != null) {
+            alerta.put("latitud", location.getLatitude());
+            alerta.put("longitud", location.getLongitude());
+        } else {
+            alerta.put("latitud", 0.0);
+            alerta.put("longitud", 0.0);
+            alerta.put("nota", "Ubicación GPS no disponible");
+        }
         alerta.put("fecha_hora", fechaHora);
 
-        denunciasRef.child("alertas_panic").push().setValue(alerta);
+        denunciasRef.child("alertas_panic").push().setValue(alerta)
+                .addOnSuccessListener(unused -> {
+                    Toast.makeText(this, "🚨 ¡Alerta de pánico enviada a Firebase!", Toast.LENGTH_LONG).show();
+                    Log.d(TAG, "Alerta de pánico guardada correctamente en Firebase");
+                })
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Error al guardar alerta en Firebase", e);
+                    Toast.makeText(this, "Error de Firebase: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
     }
 
     private void createNotificationChannel() {
@@ -154,7 +193,9 @@ public class Pantalla_funcionalidades extends AppCompatActivity {
             channel.setDescription(description);
 
             NotificationManager notificationManager = getSystemService(NotificationManager.class);
-            notificationManager.createNotificationChannel(channel);
+            if (notificationManager != null) {
+                notificationManager.createNotificationChannel(channel);
+            }
         }
     }
 
