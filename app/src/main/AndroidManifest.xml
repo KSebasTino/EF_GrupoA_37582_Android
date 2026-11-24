@@ -18,6 +18,14 @@
         android:theme="@style/Theme.EF_Tinoco_Sebastian">
 
         <activity
+            android:name=".ContactosActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PerfilMedicoActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".Pantalla_funcionalidades"
             android:exported="false" />
 
