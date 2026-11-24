@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🩺 Perfil Médico de Emergencia"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/black"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tus datos médicos se almacenan cifrados y sólo serán visibles para los operadores de la central mientras una alerta de pánico esté activa."
+            android:textSize="13sp"
+            android:textColor="@android:color/darker_gray"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Alergias:"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_alergias"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ej. Penicilina, Ninguna, etc."
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Grupo Sanguíneo:"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_grupo_sanguineo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ej. O+, A-, AB+, etc."
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Condiciones Médicas:"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_condiciones"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ej. Asma, Diabetes, Hipertensión"
+            android:minLines="2"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Domicilio de Emergencia:"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_domicilio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ej. Av. Principal 123, Lima"
+            android:layout_marginBottom="20dp" />
+
+        <Button
+            android:id="@+id/btn_guardar_perfil_medico"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="💾 Guardar Perfil Médico" />
+
+    </LinearLayout>
+
+</ScrollView>
