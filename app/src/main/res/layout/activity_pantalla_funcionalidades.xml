@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🚨 Central de Emergencia y Denuncias"
+            android:text="🚨 Central de Emergencia y Alertas"
             android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="@android:color/black"
@@ -72,51 +72,21 @@
             android:text="🩺 Perfil Médico de Emergencia"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="8dp"
             android:backgroundTint="@android:color/holo_purple" />
+
+        <Button
+            android:id="@+id/btn_configurar_pin"
+            android:text="🔑 Configurar PIN de Seguridad (4 dígitos)"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:backgroundTint="@android:color/holo_orange_dark" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@android:color/darker_gray"
-            android:layout_marginBottom="16dp" />
-
-        <!-- REGISTRO DE DENUNCIAS -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="📝 Registrar Denuncia de Ciudadana"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="@android:color/black"
-            android:layout_marginBottom="8dp" />
-
-        <EditText
-            android:id="@+id/direccion"
-            android:hint="Dirección"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <EditText
-            android:id="@+id/tipo_crimen"
-            android:hint="Tipo de crimen"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <EditText
-            android:id="@+id/descripcion_crimen"
-            android:hint="Descripción del crimen"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textMultiLine"
-            android:minLines="2" />
-
-        <Button
-            android:id="@+id/btn_registrar_denuncia"
-            android:text="Registrar Denuncia"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
             android:layout_marginBottom="24dp" />
 
         <Button

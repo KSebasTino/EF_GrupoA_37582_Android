@@ -18,6 +18,10 @@
         android:theme="@style/Theme.EF_Tinoco_Sebastian">
 
         <activity
+            android:name=".ConfigurarPinActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ContactosActivity"
             android:exported="false" />
 

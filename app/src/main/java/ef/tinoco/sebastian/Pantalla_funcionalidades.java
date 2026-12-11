@@ -50,8 +50,7 @@ public class Pantalla_funcionalidades extends AppCompatActivity {
     private static final int LOCATION_PERMISSION_REQUEST = 100;
     private static final String CHANNEL_ID = "panic_channel";
 
-    private EditText direccionField, tipoCrimenField, descripcionField;
-    private Button btnRegistrarDenuncia, btnPanico, btnCancelarPin, btnIrContactos, btnIrPerfilMedico, btnCerrarSesion;
+    private Button btnPanico, btnCancelarPin, btnIrContactos, btnIrPerfilMedico, btnConfigurarPin, btnCerrarSesion;
     private TextView tvEstadoAlerta;
 
     private DatabaseReference dbRef;
@@ -83,10 +82,7 @@ public class Pantalla_funcionalidades extends AppCompatActivity {
         btnCancelarPin = findViewById(R.id.btn_cancelar_pin);
         btnIrContactos = findViewById(R.id.btn_ir_contactos);
         btnIrPerfilMedico = findViewById(R.id.btn_ir_perfil_medico);
-        direccionField = findViewById(R.id.direccion);
-        tipoCrimenField = findViewById(R.id.tipo_crimen);
-        descripcionField = findViewById(R.id.descripcion_crimen);
-        btnRegistrarDenuncia = findViewById(R.id.btn_registrar_denuncia);
+        btnConfigurarPin = findViewById(R.id.btn_configurar_pin);
         btnCerrarSesion = findViewById(R.id.btn_cerrar_sesion);
 
         createNotificationChannel();
@@ -122,40 +118,9 @@ public class Pantalla_funcionalidades extends AppCompatActivity {
         // Accesos rápidos
         btnIrContactos.setOnClickListener(v -> startActivity(new Intent(this, ContactosActivity.class)));
         btnIrPerfilMedico.setOnClickListener(v -> startActivity(new Intent(this, PerfilMedicoActivity.class)));
+        btnConfigurarPin.setOnClickListener(v -> startActivity(new Intent(this, ConfigurarPinActivity.class)));
 
-        btnRegistrarDenuncia.setOnClickListener(v -> registrarDenuncia());
         btnCerrarSesion.setOnClickListener(v -> cerrarSesion());
-    }
-
-    private void registrarDenuncia() {
-        String direccion = direccionField.getText().toString().trim();
-        String tipoCrimen = tipoCrimenField.getText().toString().trim();
-        String descripcion = descripcionField.getText().toString().trim();
-
-        if (direccion.isEmpty() || tipoCrimen.isEmpty() || descripcion.isEmpty()) {
-            Toast.makeText(this, "Por favor completa todos los campos.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String fechaHora = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date());
-        Map<String, Object> denuncia = new HashMap<>();
-        denuncia.put("direccion", direccion);
-        denuncia.put("tipo_crimen", tipoCrimen);
-        denuncia.put("descripcion", descripcion);
-        denuncia.put("fecha_hora", fechaHora);
-        denuncia.put("usuarioId", userId);
-
-        dbRef.child("denuncias").push().setValue(denuncia)
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        Toast.makeText(this, "Denuncia registrada correctamente.", Toast.LENGTH_SHORT).show();
-                        direccionField.setText("");
-                        tipoCrimenField.setText("");
-                        descripcionField.setText("");
-                    } else {
-                        Toast.makeText(this, "Error al registrar la denuncia.", Toast.LENGTH_LONG).show();
-                    }
-                });
     }
 
     // 🚨 HU05: PROCESO BOTÓN DE PÁNICO CON CUENTA REGRESIVA DE 5 SEGUNDOS
